@@ -32,7 +32,7 @@ jobs:
       matrix: ${{ steps.resolve.outputs.matrix }}
       any_changed: ${{ steps.resolve.outputs.any_changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # OR "2" -> To retrieve the preceding commit.
 
@@ -44,7 +44,7 @@ jobs:
           dir_names_max_depth: '1'
           matrix: 'true'
           path: 'frontend/projects'
-        uses: tj-actions/changed-files@v45
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
       # NOTE: `since_last_remote_commit: true` is implied by default and falls back to the previous local commit.
 
       # A push publishes whichever projects changed; a manual run publishes the
@@ -76,11 +76,11 @@ jobs:
     name: Build and publish
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 22.23.4
           registry-url: 'https://registry.npmjs.org'
 
       - run: npm install
