@@ -20,6 +20,7 @@ import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.notificatiesapi.event.NotificatiesApiNotificationReceivedEvent
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
+import com.ritense.valtimo.contract.json.textOrNull
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.RuntimeService
 import org.springframework.context.event.EventListener
@@ -59,7 +60,9 @@ class ArchiefPluginEventListener(
         val processInstance =
             runtimeService.startProcessInstanceByKey(
                 archiefPlugin.processToStart,
-                processVariables,
+                // Null values are valid process variables
+                @Suppress("UNCHECKED_CAST")
+                (processVariables as Map<String, Any>),
             )
 
         logger.info {
@@ -83,16 +86,17 @@ class ArchiefPluginEventListener(
 
         return pluginService.createInstance(ArchiefPlugin::class.java) { properties ->
             properties["archiefProperties"].any { archiefProperty ->
-                val kanaalMatches = event.kanaal.equals(archiefProperty["kanaal"].textValue(), ignoreCase = true)
+                val kanaalMatches = event.kanaal.equals(archiefProperty["kanaal"].textOrNull(), ignoreCase = true)
                 if (!kanaalMatches) return@any false
 
                 val filters = archiefProperty["filters"]
                 if (filters == null || !filters.isArray) return@any true
 
                 filters.all { filter ->
-                    val filterKey = filter["key"].textValue()
-                    val filterValue = filter["value"].textValue()
-                    eventValues[filterKey] == filterValue || eventValues[normalizeKey(filterKey)] == filterValue
+                    val filterKey = filter["key"].textOrNull()
+                    val filterValue = filter["value"].textOrNull()
+                    eventValues[filterKey] == filterValue ||
+                        (filterKey != null && eventValues[normalizeKey(filterKey)] == filterValue)
                 }
             }
         }
